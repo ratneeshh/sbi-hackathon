@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Raksha — Risk-Gated Agentic Banking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B2027;
+    --surface:#F6FBFA;
+    --card:#EAF6F4;
+    --card-line:#D8E9E7;
+    --teal:#028090;
+    --teal-deep:#0B6E78;
+    --seafoam:#00A896;
+    --mint:#02C39A;
+    --amber:#C9821A;
+    --amber-bg:#FBF1E1;
+    --risk:#B23A34;
+    --risk-bg:#FBEAEA;
+    --muted:#5B7A7E;
+    --line:#D8E9E7;
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  img,svg{ display:block; }
+
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- Header ---------- */
+  header{
+    padding: 28px 0 0;
+  }
+  .header-row{
+    display:flex; align-items:center; justify-content:space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .wordmark{
+    display:flex; align-items:center; gap: 12px;
+  }
+  .wordmark .mark{
+    width: 36px; height: 36px; border-radius: 999px; background: var(--teal);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .wordmark .mark svg{ width: 18px; height: 18px; }
+  .wordmark span{
+    font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: 0.5px;
+  }
+  .pill{
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em;
+    color: var(--teal-deep); background: var(--card); border: 1px solid var(--card-line);
+    padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding: 56px 0 36px; }
+  .hero h1{
+    font-family: var(--display); font-weight: 600; font-size: clamp(32px, 4.4vw, 52px);
+    line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 20px; max-width: 880px;
+  }
+  .hero h1 em{
+    font-style: italic; color: var(--teal); font-weight: 500;
+  }
+  .hero p.sub{
+    font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 620px; margin: 0 0 32px;
+  }
+
+  .scenario-block{ margin-top: 8px; }
+  .scenario-label{
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .scenarios{ display:flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .scenario-chip{
+    font-family: var(--body); font-weight: 600; font-size: 14px;
+    background: #fff; border: 1.5px solid var(--card-line); color: var(--ink);
+    padding: 11px 18px; border-radius: 12px; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+  .scenario-chip:hover{ border-color: var(--teal); transform: translateY(-1px); }
+  .scenario-chip:focus-visible{ outline: 2px solid var(--teal); outline-offset: 2px; }
+  .scenario-chip.active{
+    background: var(--ink); border-color: var(--ink); color: #fff;
+  }
+  .scenario-meta{
+    font-size: 14px; color: var(--muted); max-width: 640px; line-height: 1.55; margin-bottom: 24px;
+  }
+  .scenario-meta b{ color: var(--ink); }
+
+  .run-btn{
+    font-family: var(--body); font-weight: 700; font-size: 15px;
+    background: var(--teal); color: #fff; border: none;
+    padding: 14px 26px; border-radius: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .run-btn:hover{ background: var(--teal-deep); transform: translateY(-1px); }
+  .run-btn:focus-visible{ outline: 2px solid var(--ink); outline-offset: 3px; }
+  .run-btn:disabled{ opacity: 0.55; cursor: default; transform: none; }
+  .run-btn svg{ width: 16px; height: 16px; }
+
+  /* ---------- Pipeline console ---------- */
+  .console{
+    margin-top: 52px; border: 1px solid var(--card-line); border-radius: 20px;
+    background: #fff; overflow: hidden;
+  }
+  .console-head{
+    display:flex; align-items:center; justify-content: space-between; gap: 12px;
+    padding: 16px 24px; border-bottom: 1px solid var(--card-line); background: var(--card);
+    flex-wrap: wrap;
+  }
+  .console-head .title{ font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; color: var(--teal-deep); }
+  .console-head .dot-row{ display:flex; gap: 6px; }
+  .console-head .dot{ width: 8px; height: 8px; border-radius: 999px; background: var(--card-line); }
+
+  .pipeline{
+    display:grid; grid-template-columns: 1fr 1fr 1.3fr 1fr; gap: 0;
+    padding: 36px 24px 30px;
+  }
+  .pstep{
+    position: relative; padding: 0 18px; border-right: 1px dashed var(--card-line);
+    opacity: 0.35; transition: opacity 0.4s ease;
+  }
+  .pstep:first-child{ padding-left: 4px; }
+  .pstep:last-child{ border-right: none; }
+  .pstep.active{ opacity: 1; }
+  .pstep .step-no{
+    font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 10px;
+  }
+  .pstep h3{ font-family: var(--display); font-weight: 600; font-size: 17px; margin: 0 0 10px; }
+  .pstep .body-text{ font-size: 13.5px; line-height: 1.55; color: var(--muted); min-height: 60px; }
+  .pstep .body-text .amt{ font-family: var(--mono); color: var(--ink); font-weight: 600; }
+
+  /* Dial */
+  .dial-wrap{ display:flex; flex-direction: column; align-items: center; }
+  .dial-svg{ width: 168px; height: 100px; }
+  .dial-readout{ text-align:center; margin-top: 4px; }
+  .dial-readout .score{ font-family: var(--mono); font-size: 30px; font-weight: 600; line-height: 1; }
+  .dial-readout .zone{ font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; margin-top: 4px; text-transform: uppercase; }
+
+  /* Decision */
+  .decision-card{
+    border-radius: 14px; padding: 16px 18px; border: 1.5px solid var(--card-line); background: var(--card);
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .decision-card .dc-badge{
+    display:inline-flex; align-items:center; gap: 8px; font-weight: 700; font-size: 13.5px; margin-bottom: 10px;
+  }
+  .decision-card .dc-badge svg{ width: 16px; height: 16px; }
+  .decision-card .dc-reason{ font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  .decision-card.state-auto{ background: #E7F8F2; border-color: #BCE9D9; }
+  .decision-card.state-auto .dc-badge{ color: #0B6E50; }
+  .decision-card.state-verify{ background: var(--amber-bg); border-color: #F0D6A8; }
+  .decision-card.state-verify .dc-badge{ color: #8A5A0F; }
+  .decision-card.state-escalate{ background: var(--risk-bg); border-color: #EFC6C2; }
+  .decision-card.state-escalate .dc-badge{ color: #8C2C27; }
+  .decision-card.state-idle{ color: var(--muted); }
+
+  .progress-track{ height: 3px; background: var(--card-line); position: relative; margin: 0 24px 0; }
+  .progress-fill{ position:absolute; left:0; top:0; height: 100%; width: 0%; background: var(--teal); transition: width 0.5s ease; }
+
+  /* ---------- Threshold scale ---------- */
+  .threshold-section{ padding: 56px 0 16px; }
+  .threshold-section h2{ font-family: var(--display); font-weight: 600; font-size: 26px; margin: 0 0 8px; }
+  .threshold-section p.lead{ font-size: 15px; color: var(--muted); max-width: 640px; margin: 0 0 28px; line-height: 1.6; }
+  .scale{
+    display:flex; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid var(--card-line);
+  }
+  .scale .band{ flex: 1; display:flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .scale .band.low{ background: #E7F8F2; flex-grow: 35; }
+  .scale .band.mid{ background: var(--amber-bg); flex-grow: 30; }
+  .scale .band.high{ background: var(--risk-bg); flex-grow: 35; }
+  .scale .band .range{ font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink); }
+  .scale .band .label{ font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .scale-legend{ display:flex; justify-content: space-between; margin-top: 12px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+
+  /* ---------- Compare strip ---------- */
+  .compare{ padding: 56px 0; }
+  .compare h2{ font-family: var(--display); font-weight: 600; font-size: 26px; margin: 0 0 28px; }
+  .compare-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .compare-col{ border-radius: 16px; padding: 24px 26px; }
+  .compare-col.typical{ background: #F1F1F1; }
+  .compare-col.raksha{ background: var(--teal); color: #fff; }
+  .compare-col h4{ font-family: var(--display); font-size: 16px; margin: 0 0 16px; font-weight: 600; }
+  .compare-col.typical h4{ color: var(--muted); }
+  .compare-col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap: 12px; }
+  .compare-col li{ display:flex; gap: 10px; font-size: 14px; line-height: 1.5; }
+  .compare-col li svg{ width: 17px; height: 17px; flex-shrink: 0; margin-top: 1px; }
+  .compare-col.typical li svg{ color: var(--risk); }
+  .compare-col.raksha li svg{ color: #fff; }
+  .compare-col.raksha li{ color: #EAF7F5; }
+
+  /* ---------- Footer ---------- */
+  footer{ padding: 44px 0 56px; border-top: 1px solid var(--card-line); margin-top: 24px; }
+  .foot-row{ display:flex; justify-content: space-between; align-items:center; flex-wrap: wrap; gap: 14px; }
+  .chips{ display:flex; gap: 8px; flex-wrap: wrap; }
+  .chip{
+    font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--card);
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--card-line);
+  }
+  .credit{ font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 880px){
+    .pipeline{ grid-template-columns: 1fr; gap: 28px; }
+    .pstep{ border-right: none; border-bottom: 1px dashed var(--card-line); padding-bottom: 24px; }
+    .pstep:last-child{ border-bottom: none; padding-bottom: 0; }
+    .compare-grid{ grid-template-columns: 1fr; }
+    .scale{ flex-direction: column; height: auto; }
+    .scale .band{ height: 56px; flex-grow: 1 !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="header-row">
+      <div class="wordmark">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L4 5v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V5l-8-3z" fill="#fff"/></svg>
+        </div>
+        <span>Raksha</span>
+      </div>
+      <div class="pill">SBI Hackathon @ GFF 2026 — working concept demo</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>An agent that can act on your account — <em>only once it has earned the right to.</em></h1>
+    <p class="sub">Pick a scenario below and run the agent. Watch it read behavior, propose one action, and pass that action through a risk gate before anything reaches a real account.</p>
+
+    <div class="scenario-block">
+      <div class="scenario-label">Choose a customer scenario</div>
+      <div class="scenarios" id="scenarios" role="group" aria-label="Scenario selection"></div>
+      <div class="scenario-meta" id="scenarioMeta"></div>
+      <button class="run-btn" id="runBtn">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3l16 9-16 9V3z" fill="currentColor"/></svg>
+        Run agent
+      </button>
+    </div>
+  </section>
+
+  <section class="console">
+    <div class="console-head">
+      <div class="title">RAKSHA · AGENT PIPELINE</div>
+      <div class="dot-row"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="pipeline">
+      <div class="pstep" id="step1">
+        <div class="step-no">01 · OBSERVE</div>
+        <h3>Behavior signal</h3>
+        <div class="body-text" id="step1body">Select a scenario to see what the agent notices.</div>
+      </div>
+      <div class="pstep" id="step2">
+        <div class="step-no">02 · RECOMMEND</div>
+        <h3>Proposed action</h3>
+        <div class="body-text" id="step2body">The agent drafts one action — never a list.</div>
+      </div>
+      <div class="pstep" id="step3">
+        <div class="step-no">03 · RISK GATE</div>
+        <h3>Trust score</h3>
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 200 110" id="dialSvg">
+            <path d="M10 100 A90 90 0 0 1 73 14" stroke="#02C39A" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M73 14 A90 90 0 0 1 127 14" stroke="#C9821A" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M127 14 A90 90 0 0 1 190 100" stroke="#B23A34" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <line id="needle" x1="100" y1="100" x2="100" y2="28" stroke="#0B2027" stroke-width="3.5" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="6" fill="#0B2027"/>
+          </svg>
+          <div class="dial-readout">
+            <div class="score" id="scoreNum" style="color:var(--muted);">—</div>
+            <div class="zone" id="zoneLabel" style="color:var(--muted);">awaiting run</div>
+          </div>
+        </div>
+      </div>
+      <div class="pstep" id="step4">
+        <div class="step-no">04 · DECISION</div>
+        <h3>Outcome</h3>
+        <div class="decision-card state-idle" id="decisionCard">
+          <div class="dc-badge" id="dcBadge">Idle</div>
+          <div class="dc-reason" id="dcReason">Run the agent to see whether this action reaches the customer instantly, needs step-up verification, or is held for human review.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="threshold-section">
+    <h2>The gate, in one scale</h2>
+    <p class="lead">Every proposed action gets a single trust score from 0–100, built from behavioral and anomaly signals. The score — not a human's gut feel — decides what happens next.</p>
+    <div class="scale">
+      <div class="band low"><div class="range">0 – 34</div><div class="label">Auto-execute</div></div>
+      <div class="band mid"><div class="range">35 – 64</div><div class="label">Step-up verify</div></div>
+      <div class="band high"><div class="range">65 – 100</div><div class="label">Human review</div></div>
+    </div>
+    <div class="scale-legend">
+      <span>Reaches the customer instantly, one tap to confirm.</span>
+      <span>Still autonomous — but asks for explicit re-confirmation first.</span>
+      <span>Held back entirely until a human clears it.</span>
+    </div>
+  </section>
+
+  <section class="compare">
+    <h2>What most agentic pitches skip</h2>
+    <div class="compare-grid">
+      <div class="compare-col typical">
+        <h4>Typical agentic pitch</h4>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Observes behavior, generates a recommendation</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Auto-executes immediately</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>No check for whether the action is risky, wrong, or manipulated</li>
+        </ul>
+      </div>
+      <div class="compare-col raksha">
+        <h4>Raksha</h4>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Observes behavior, generates one recommendation</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scores the action before it's allowed to execute</li>
+          <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Low score → instant. Medium → re-confirm. High → human, every time.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-row">
+      <div class="chips">
+        <div class="chip">FastAPI</div>
+        <div class="chip">LangGraph</div>
+        <div class="chip">Extended Isolation Forest</div>
+        <div class="chip">PostgreSQL + Redis</div>
+      </div>
+      <div class="credit">Raksha · Ratnesh Anand · NIT Patna · SBI Hackathon @ GFF 2026</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const scenarios = [
+    {
+      id: 'surplus',
+      chip: 'Steady salary surplus',
+      customer: 'Anita R. · salaried, Patna',
+      meta: 'Four consecutive months of <b>₹26,400</b> average monthly surplus with no active SIP. This is the easy case — the gate should get out of the way fast.',
+      observe: 'Salary credited on schedule for 4 months running. Spend stays flat; surplus accumulates instead of being deployed.',
+      recommend: 'Start a <span class="amt">₹4,000/month</span> SIP in a balanced fund, sized to roughly 15% of the observed surplus.',
+      score: 18,
+      zone: 'low',
+      zoneLabel: 'Auto-execute zone',
+      decisionState: 'auto',
+      badge: 'Auto-executed with one tap',
+      reason: 'Consistent income pattern, no unusual device or location signals, action sized well below the auto-execute threshold.'
+    },
+    {
+      id: 'spend-shift',
+      chip: 'Sudden spend-pattern shift',
+      customer: 'Vikram S. · self-employed, Indore',
+      meta: 'Grocery and utility spend dropped <b>70%</b> after a large hospital-network transaction last week. The product fit is good — the inference behind it carries real uncertainty.',
+      observe: 'Routine spend categories drop sharply. One large transaction at a hospital network billing partner, 9 days ago.',
+      recommend: 'Offer a top-up health insurance rider matched to the inferred life event.',
+      score: 52,
+      zone: 'mid',
+      zoneLabel: 'Step-up verify zone',
+      decisionState: 'verify',
+      badge: 'Held for step-up confirmation',
+      reason: 'The recommendation logic is sound, but a life-event inference from spend data alone isn\'t certain enough to fire silently — the customer is asked to explicitly confirm before anything is set up.'
+    },
+    {
+      id: 'velocity',
+      chip: 'Login + transfer velocity spike',
+      customer: 'Account ending 4471',
+      meta: 'Three logins from new devices in <b>10 minutes</b>, right as a ₹50,000 transfer recommendation was queued. This is the case autonomous execution must never reach.',
+      observe: 'Rapid succession of logins from unrecognized devices, immediately followed by a high-value transfer recommendation based on stale surplus data.',
+      recommend: '(queued) Move surplus of <span class="amt">₹50,000</span> into a fixed deposit.',
+      score: 89,
+      zone: 'high',
+      zoneLabel: 'Human review zone',
+      decisionState: 'escalate',
+      badge: 'Escalated — held for fraud review',
+      reason: 'Velocity and device signals match patterns seen in account-takeover attempts. The action is held back entirely and never reaches the customer until a human reviewer clears it.'
+    }
+  ];
+
+  let activeId = scenarios[0].id;
+  let running = false;
+
+  const scenarioContainer = document.getElementById('scenarios');
+  const scenarioMeta = document.getElementById('scenarioMeta');
+  const runBtn = document.getElementById('runBtn');
+  const progressFill = document.getElementById('progressFill');
+
+  function renderChips(){
+    scenarioContainer.innerHTML = '';
+    scenarios.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'scenario-chip' + (s.id === activeId ? ' active' : '');
+      btn.textContent = s.chip;
+      btn.setAttribute('aria-pressed', s.id === activeId ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        if (running) return;
+        activeId = s.id;
+        renderChips();
+        renderMeta();
+        resetPipeline();
+      });
+      scenarioContainer.appendChild(btn);
+    });
+  }
+
+  function renderMeta(){
+    const s = scenarios.find(x => x.id === activeId);
+    scenarioMeta.innerHTML = '<b>' + s.customer + '</b> — ' + s.meta;
+  }
+
+  function resetPipeline(){
+    progressFill.style.width = '0%';
+    [1,2,3,4].forEach(n => document.getElementById('step'+n).classList.remove('active'));
+    document.getElementById('step1body').textContent = 'Select a scenario to see what the agent notices.';
+    document.getElementById('step2body').textContent = 'The agent drafts one action — never a list.';
+    document.getElementById('scoreNum').textContent = '—';
+    document.getElementById('scoreNum').style.color = 'var(--muted)';
+    document.getElementById('zoneLabel').textContent = 'awaiting run';
+    document.getElementById('zoneLabel').style.color = 'var(--muted)';
+    document.getElementById('needle').setAttribute('transform', 'rotate(-90 100 100)');
+    const card = document.getElementById('decisionCard');
+    card.className = 'decision-card state-idle';
+    document.getElementById('dcBadge').innerHTML = 'Idle';
+    document.getElementById('dcReason').textContent = 'Run the agent to see whether this action reaches the customer instantly, needs step-up verification, or is held for human review.';
+  }
+
+  function zoneColor(zone){
+    if (zone === 'low') return '#02C39A';
+    if (zone === 'mid') return '#C9821A';
+    return '#B23A34';
+  }
+
+  function badgeIcon(state){
+    if (state === 'auto') return '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (state === 'verify') return '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg>';
+  }
+
+  async function runAgent(){
+    if (running) return;
+    running = true;
+    runBtn.disabled = true;
+    const s = scenarios.find(x => x.id === activeId);
+    resetPipeline();
+
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+    progressFill.style.width = '8%';
+    document.getElementById('step1').classList.add('active');
+    document.getElementById('step1body').innerHTML = s.observe;
+    await wait(750);
+
+    progressFill.style.width = '36%';
+    document.getElementById('step2').classList.add('active');
+    document.getElementById('step2body').innerHTML = s.recommend;
+    await wait(750);
+
+    progressFill.style.width = '66%';
+    document.getElementById('step3').classList.add('active');
+    const needle = document.getElementById('needle');
+    const angle = -90 + (s.score / 100) * 180;
+    needle.style.transition = 'transform 0.9s cubic-bezier(.2,.8,.2,1)';
+    needle.setAttribute('transform', 'rotate(' + angle + ' 100 100)');
+    const scoreEl = document.getElementById('scoreNum');
+    const zoneEl = document.getElementById('zoneLabel');
+    scoreEl.style.color = zoneColor(s.zone);
+    zoneEl.style.color = zoneColor(s.zone);
+    zoneEl.textContent = s.zoneLabel;
+    // count up animation
+    let count = 0;
+    const target = s.score;
+    const stepMs = Math.max(12, Math.floor(900 / target));
+    await new Promise(resolve => {
+      const interval = setInterval(() => {
+        count++;
+        scoreEl.textContent = count;
+        if (count >= target){ clearInterval(interval); resolve(); }
+      }, stepMs);
+    });
+    await wait(250);
+
+    progressFill.style.width = '100%';
+    document.getElementById('step4').classList.add('active');
+    const card = document.getElementById('decisionCard');
+    card.className = 'decision-card state-' + s.decisionState;
+    document.getElementById('dcBadge').innerHTML = badgeIcon(s.decisionState) + ' ' + s.badge;
+    document.getElementById('dcReason').textContent = s.reason;
+
+    running = false;
+    runBtn.disabled = false;
+  }
+
+  runBtn.addEventListener('click', runAgent);
+  renderChips();
+  renderMeta();
+</script>
+
+</body>
+</html>
